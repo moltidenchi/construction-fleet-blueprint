@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  core:
+    name: Python core (ruff + pytest)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: core
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pytest --cov=fleetcore --cov-report=term-missing --cov-fail-under=90
+
+  schema:
+    name: SQL schema (PostGIS + TimescaleDB + RLS)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: timescale/timescaledb-ha:pg17
+        env:
+          POSTGRES_PASSWORD: ci-throwaway
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: ci-throwaway
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply schema and run checks
+        run: |
+          psql -v ON_ERROR_STOP=1 -c "CREATE DATABASE fleet"
+          psql -v ON_ERROR_STOP=1 -d fleet -f docs/sql/schema.sql -f docs/sql/test_schema.sql

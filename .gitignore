@@ -1,0 +1,19 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+# Node / web
+node_modules/
+prototype/dist/
+prototype/test-results/
+prototype/playwright-report/
+# tooling output
+scripts/.out/
+*.log
+.env
+.env.*
