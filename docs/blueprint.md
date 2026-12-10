@@ -16,7 +16,7 @@ Every number in the worked examples below comes from code that runs and is teste
 | FastAPI app | `core/src/fleetcore/api.py` | The same logic behind REST + OpenAPI (`/docs`) |
 | SQL schema | `docs/sql/schema.sql` | PostGIS + TimescaleDB + row-level security + immutable ledger, checked in CI against a real database (`docs/sql/test_schema.sql`) |
 | Web prototype | `prototype/` | Map, playback, alerts, alternative plans, billing evidence, four role dashboards |
-| Tests | CI | 158 pytest (99 % coverage), SQL assertions, 3 vitest, 8 Playwright |
+| Tests | CI | 160 pytest (99 % coverage), SQL assertions, 3 vitest, 8 Playwright |
 
 ## Contents
 
@@ -357,8 +357,8 @@ Implemented in `fleetcore.hours`; the rules are per asset class and editable by 
 
 States shorter than 60 s merge into their neighbour (debounce). Hours from the classifier are reconciled
 daily against the engine hour meter (SPN 247). If they differ by more than 5 %, the day goes to review instead of
-straight to the ledger. Idle cost = idle hours × the asset's idle rate (fuel burned at idle × fuel price
-+ wear + operator time). In the prototype, EX-07 is configured at €38/h.
+straight to the ledger. Idle cost = idle hours × the asset's idle rate (fuel burned at idle × fuel
+price, plus wear and operator time). In the prototype, EX-07 is configured at €38/h.
 
 ## 7. Key workflows
 

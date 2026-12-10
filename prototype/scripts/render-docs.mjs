@@ -38,6 +38,7 @@ h1 { font-size: 26pt; margin: 0 0 6pt; padding-bottom: 8pt; border-bottom: 6px s
 h2 { font-size: 17pt; margin: 22pt 0 6pt; break-before: page; }
 h2:first-of-type { break-before: auto; }
 h3 { font-size: 12.5pt; margin: 14pt 0 4pt; }
+h2, h3 { break-after: avoid; page-break-after: avoid; }
 table { border-collapse: collapse; width: 100%; margin: 6pt 0 10pt; font-size: 9pt; break-inside: auto; }
 tr { break-inside: avoid; }
 th, td { border-bottom: 1px solid var(--line); padding: 3pt 5pt; text-align: left; vertical-align: top; }
@@ -60,7 +61,6 @@ const page = await browser.newPage();
 await page.goto(pathToFileURL(file).href);
 await page.addScriptTag({ path: join(nm, "mermaid/dist/mermaid.min.js") });
 await page.evaluate(async () => {
-  // biome-ignore lint: mermaid is a global from the script tag
   const m = window.mermaid;
   m.initialize({ startOnLoad: false, theme: "neutral", fontFamily: "Barlow, sans-serif", flowchart: { useMaxWidth: true }, gantt: { useMaxWidth: true } });
   const bad = [];
