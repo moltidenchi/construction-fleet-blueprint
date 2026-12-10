@@ -2,7 +2,13 @@
 
 ## Project Overview
 
-This repository contains a software project. Before making changes, read the README, project documentation, and nearby code to understand the intended workflow, architecture, and conventions.
+Technical blueprint and working proof for a multi-tenant construction fleet SaaS platform. Read `README.md` and `docs/blueprint.md` first.
+
+- `core/`: Python 3.12 engine `fleetcore` (uv). It is the single source of truth for every number in the docs and the prototype. Run `uv run ruff check . && uv run ruff format --check . && uv run pytest` there.
+- `docs/sql/`: PostgreSQL/PostGIS/TimescaleDB schema plus SQL assertions, run in CI.
+- `prototype/`: static Vite + TypeScript + MapLibre demo (npm). Run `npm run typecheck && npm run test:unit && npm run build && npm run test:e2e`.
+- After changing anything in `core/src/fleetcore/examples.py` or the engine, regenerate `prototype/src/data/core-results.json` with `uv run python scripts/export_demo_data.py` (CI fails if it is stale), then re-render the PDF and boards (`prototype/scripts/render-docs.mjs`, `render-boards.mjs`).
+- All data must stay synthetic. No real people, customers or contact details.
 
 ## Working Principles
 

@@ -7,7 +7,7 @@ import {
   positionAt, projects, routes, siteById, sites, statusAt, telemetryAt, hoursToday, timeline,
 } from "../data/fleet";
 import { circlePolygon, distanceM } from "../lib/geo";
-import { clock, esc, hours } from "../lib/format";
+import { clock, esc, hours, money } from "../lib/format";
 import { ATTRIBUTION, OFFLINE_STYLE, ONLINE_STYLE } from "../lib/mapstyle";
 import { CUSTOMER_ID, store } from "../state";
 
@@ -111,7 +111,7 @@ function detailHtml(a: Asset, minute: number): string {
       <dl class="kv">
         <dt>Productive</dt><dd>${hours(h.productive)}</dd>
         <dt>Idle</dt><dd>${hours(h.idle)} (${engineH ? Math.round((h.idle / engineH) * 100) : 0}% of engine time)</dd>
-        <dt>Idle cost</dt><dd>EUR ${(h.idle * a.idleCostPerH).toFixed(2)} at EUR ${a.idleCostPerH}/h</dd>
+        <dt>Idle cost</dt><dd>${money(h.idle * a.idleCostPerH)} at €${a.idleCostPerH}/h</dd>
         <dt>Engine hour meter</dt><dd>${(a.meterStart + engineH).toFixed(1)} h (SPN 247)</dd>
       </dl>
     </section>
@@ -123,7 +123,7 @@ function detailHtml(a: Asset, minute: number): string {
       <p class="small">Red stop lamp on. SPN 110 engine coolant temperature, FMI 0 data valid but above normal operating range (most severe), occurrence 1.</p></section>` : ""}
     ${events.length ? `<section><h3>Geofence events</h3><ul class="events">${events.map((e) => `<li>${esc(e)}</li>`).join("")}</ul></section>` : ""}
     ${alerts.length ? `<section><h3>Open alerts</h3><ul class="events">${alerts.map((x) => `<li><a href="#/alerts?id=${x.id}">${esc(x.title)}</a></li>`).join("")}</ul></section>` : ""}
-    <section><dl class="kv"><dt>Device</dt><dd>${esc(a.device)}</dd><dt>Internal rate</dt><dd>EUR ${a.hourlyCost}/h</dd></dl></section>
+    <section><dl class="kv"><dt>Device</dt><dd>${esc(a.device)}</dd><dt>Internal rate</dt><dd>€${a.hourlyCost}/h</dd></dl></section>
   </div>`;
 }
 
@@ -272,10 +272,11 @@ export function renderMap(root: HTMLElement): () => void {
   }
 
   map.on("load", addLayers);
-  // Frame all sites on any screen size.
+  // Frame all sites on any screen size, clear of the legend and playback bar.
+  const narrow = window.matchMedia("(max-width: 760px)").matches;
   const lons = sites.map((s) => s.center[0]);
   const lats = sites.map((s) => s.center[1]);
-  if (!selected) map.fitBounds([[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]], { padding: 60, duration: 0 });
+  if (!selected) map.fitBounds([[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]], { padding: narrow ? { top: 50, bottom: 90, left: 40, right: 50 } : { top: 60, bottom: 120, left: 200, right: 70 }, duration: 0 });
   // If the free tile service is unreachable, fall back to the bundled offline style.
   const fallback = window.setTimeout(() => {
     if (!map.isStyleLoaded()) {

@@ -107,7 +107,7 @@ export function renderBilling(root: HTMLElement): () => void {
         <thead><tr><th>Supplier line</th><th>Day</th><th class="r">Billed</th><th>Finding</th><th class="r">Disputed</th><th>Evidence</th></tr></thead>
         <tbody>${rec.supplier_lines.map((s) => {
           const f = rec.discrepancies.find((d) => d.supplier_ref === s.ref);
-          return `<tr><td><span class="nw">${s.ref}</span> ${s.kind} ${Number(s.hours)} h x ${money(s.unit_price)}</td><td class="nw">${dayLabel(s.day)}</td><td class="r">${money(s.amount)}</td>
+          return `<tr><td><span class="nw">${s.ref}</span> ${s.kind} ${Number(s.hours)} h × ${money(s.unit_price)}</td><td class="nw">${dayLabel(s.day)}</td><td class="r">${money(s.amount)}</td>
             <td class="finding">${f ? `<strong>${FINDING[f.finding] ?? f.finding}</strong><br><span class="muted">${esc(f.detail)}</span>` : `<span class="muted">Matches contract</span>`}</td>
             <td class="r">${f ? money(f.disputed_amount) : ""}</td>
             <td>${(f?.evidence ?? []).filter((e) => e.startsWith("L")).map((e) => `<button class="chip evidence" data-ev="${esc(e)}">${esc(e)}</button>`).join(" ")}</td></tr>`;

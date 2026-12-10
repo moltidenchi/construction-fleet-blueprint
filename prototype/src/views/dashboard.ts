@@ -91,7 +91,7 @@ function finance(): string {
     ["1", "Payment overdue (12 days)"],
   ])}
   <section class="panel span-6"><header><h2>Equipment Chargeback Today</h2></header><div class="body">${hbars(chargeback.map((c) => ({ ...c, max })))}
-    <p class="small muted" style="margin-top:8px">Engine hours x internal hourly rate, allocated to the project's cost codes.</p></div></section>
+    <p class="small muted" style="margin-top:8px">Engine hours × internal hourly rate, allocated to the project's cost codes.</p></div></section>
   <section class="panel span-6"><header><h2>Invoices</h2></header><div class="table-scroll"><table><thead><tr><th>Invoice</th><th>Counterparty</th><th class="r">Amount</th><th>Status</th></tr></thead><tbody>
     <tr><td><a href="#/billing">INV-2026-0311</a></td><td>Northgate Developments</td><td class="r">${money(core.invoice.total)}</td><td><span class="chip">Draft</span></td></tr>
     <tr><td>INV-2026-0298</td><td>Northgate Developments</td><td class="r">${money(3105.5)}</td><td><span class="chip">Paid</span></td></tr>
