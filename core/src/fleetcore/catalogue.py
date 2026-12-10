@@ -1,6 +1,6 @@
 """Default alert rule catalogue shipped to every tenant (editable per tenant).
 
-A subset of the full catalogue in ``docs/07-alerts.md``; enough to exercise each
+A subset of the full catalogue in ``docs/blueprint.md`` (section 9); enough to exercise each
 severity, duration, schedule, cost-model and escalation path in tests and in the
 API demo.
 """

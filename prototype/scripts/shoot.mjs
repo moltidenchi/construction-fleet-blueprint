@@ -23,7 +23,7 @@ const shots = [
 await mkdir(out, { recursive: true });
 const browser = await chromium.launch({ channel: process.env.PW_CHANNEL, args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 for (const s of shots.filter((s) => !only.length || only.includes(s.name))) {
-  const ctx = await browser.newContext(s.mobile ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1440, height: 900 } });
+  const ctx = await browser.newContext(s.mobile ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 800 } });
   const page = await ctx.newPage();
   page.on("pageerror", (e) => console.error(`[${s.name}] pageerror:`, e.message));
   await page.goto(base + s.url, { waitUntil: "load" });

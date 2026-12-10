@@ -365,7 +365,7 @@
     "supplier_ref": "S-108",
     "day": "2026-03-07",
     "disputed_amount": "620.00",
-    "detail": "telemetry shows 0 engine h; nothing base is billable",
+    "detail": "telemetry shows 0 engine h, so no base charge applies",
     "evidence": [
      "L000106"
     ]

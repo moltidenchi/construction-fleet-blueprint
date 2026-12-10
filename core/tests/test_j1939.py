@@ -190,3 +190,26 @@ class TestTransport:
 
     def test_dt_without_session(self):
         assert j1939.TransportReassembler().feed(self.DT, b("01 00 00 00 00 00 00 00")) is None
+
+
+def test_blueprint_board_examples() -> None:
+    """The decodes printed on the device-integration board (docs) stay true."""
+    eec1 = CanId.parse(0x0CF00400)
+    assert (eec1.pgn, eec1.source_address) == (61444, 0)
+    frame = j1939.decode_pgn(eec1.pgn, bytes.fromhex("F07D7D603BFFFFFF"))
+    assert frame.signals["engine_speed"].value == 1900.0
+
+    et1 = j1939.decode_pgn(CanId.parse(0x18FEEE00).pgn, bytes.fromhex("94FFFFFFFFFFFFFF"))
+    assert et1.signals["engine_coolant_temp"].value == 108
+    assert et1.signals["engine_fuel_temp"].status is ValueStatus.NOT_AVAILABLE
+    assert et1.signals["engine_oil_temp"].value is None
+
+    hours = j1939.decode_pgn(CanId.parse(0x18FEE500).pgn, bytes.fromhex("2C1D0400FFFFFFFF"))
+    assert hours.signals["engine_total_hours"].value == pytest.approx(13480.6)
+    assert hours.signals["engine_total_revolutions"].status is ValueStatus.NOT_AVAILABLE
+
+    assert CanId.parse(0x18FECA00).pgn == 65226
+    dm1 = j1939.decode_dm1(bytes.fromhex("10FF6E000003FFFF"))
+    assert dm1.red_stop is LampStatus.ON
+    assert dm1.malfunction_indicator is LampStatus.OFF
+    assert [(d.spn, d.fmi, d.occurrence_count) for d in dm1.dtcs] == [(110, 0, 3)]

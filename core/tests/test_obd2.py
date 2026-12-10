@@ -112,3 +112,12 @@ def test_isotp_lost_frame_drops_message():
 def test_invalid_vin():
     with pytest.raises(ValueError, match="invalid VIN"):
         obd2.decode_vin(b"\x49\x02\x01" + b"IOQ45678901234567")
+
+
+def test_blueprint_board_examples() -> None:
+    rpm = obd2.decode_mode01(bytes.fromhex("410C1AF8"))
+    coolant = obd2.decode_mode01(bytes.fromhex("41057B"))
+    assert isinstance(rpm, Reading)
+    assert isinstance(coolant, Reading)
+    assert (rpm.value, rpm.unit) == (1726.0, "rpm")
+    assert (coolant.value, coolant.unit) == (83, "degC")

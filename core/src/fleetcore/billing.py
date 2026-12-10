@@ -6,7 +6,7 @@ ledger entry ids (``evidence``) that justify it; cap and discount lines point at
 the lines they adjust, so an auditor can walk from any amount to raw telemetry.
 
 Rating order for each on-hire day (documented with worked examples in
-``docs/06-billing.md``):
+``docs/blueprint.md``, section 8):
 
 1. Status: ``off_hire`` and ``breakdown`` days are not chargeable; ``standby``
    days are charged at ``standby_pct`` of the daily rate.
@@ -394,7 +394,7 @@ def reconcile_supplier_invoice(
                 Finding.NO_USAGE_EVIDENCE,
                 s,
                 over,
-                f"telemetry shows {recorded} engine h; nothing {s.kind} is billable",
+                f"telemetry shows {recorded} engine h, so no {s.kind} charge applies",
                 u.evidence,
             )
         elif s.kind != "standby" and s.hours > exp_hours + hour_tolerance:
