@@ -1,0 +1,695 @@
+{
+ "generated_by": "core/scripts/export_demo_data.py",
+ "rate_card": {
+  "currency": "EUR",
+  "hourly_rate": "95",
+  "daily_rate": "620",
+  "weekly_rate": "2480",
+  "monthly_rate": "7440",
+  "shift_hours": "8",
+  "min_billable_hours": "4",
+  "overtime_multiplier": "1.5",
+  "standby_pct": "50",
+  "idle_policy": "allowance",
+  "idle_allowance_pct": "25",
+  "bill_idle_weekends": false,
+  "not_to_exceed": null,
+  "contract_hour_limit": null
+ },
+ "usage": [
+  {
+   "day": "2026-03-02",
+   "status": "working",
+   "productive_h": "7.0",
+   "idle_h": "3.0",
+   "evidence": [
+    "L000101"
+   ]
+  },
+  {
+   "day": "2026-03-03",
+   "status": "working",
+   "productive_h": "6.0",
+   "idle_h": "1.0",
+   "evidence": [
+    "L000102"
+   ]
+  },
+  {
+   "day": "2026-03-04",
+   "status": "standby",
+   "productive_h": "0",
+   "idle_h": "0",
+   "evidence": [
+    "L000103",
+    "weather:wind-gust-17ms"
+   ]
+  },
+  {
+   "day": "2026-03-05",
+   "status": "working",
+   "productive_h": "2.0",
+   "idle_h": "0.5",
+   "evidence": [
+    "L000104"
+   ]
+  },
+  {
+   "day": "2026-03-06",
+   "status": "working",
+   "productive_h": "8.0",
+   "idle_h": "1.0",
+   "evidence": [
+    "L000105"
+   ]
+  },
+  {
+   "day": "2026-03-07",
+   "status": "working",
+   "productive_h": "0",
+   "idle_h": "0",
+   "evidence": [
+    "L000106"
+   ]
+  },
+  {
+   "day": "2026-03-08",
+   "status": "working",
+   "productive_h": "0",
+   "idle_h": "0",
+   "evidence": [
+    "L000107"
+   ]
+  },
+  {
+   "day": "2026-03-09",
+   "status": "breakdown",
+   "productive_h": "0",
+   "idle_h": "0",
+   "evidence": [
+    "L000108",
+    "dm1:SPN110-FMI0"
+   ]
+  }
+ ],
+ "invoice": {
+  "lines": [
+   {
+    "line_no": 1,
+    "day": "2026-03-02",
+    "kind": "base",
+    "description": "8 h at 95/h, day cap 620",
+    "quantity": "8",
+    "unit": "h",
+    "unit_price": "95",
+    "amount": "620.00",
+    "evidence": [
+     "L000101"
+    ],
+    "adjusts": []
+   },
+   {
+    "line_no": 2,
+    "day": "2026-03-02",
+    "kind": "overtime",
+    "description": "overtime above 8 h x1.5",
+    "quantity": "0.75",
+    "unit": "h",
+    "unit_price": "142.50",
+    "amount": "106.88",
+    "evidence": [
+     "L000101"
+    ],
+    "adjusts": []
+   },
+   {
+    "line_no": 3,
+    "day": "2026-03-03",
+    "kind": "base",
+    "description": "7.0 h at 95/h, day cap 620",
+    "quantity": "7.0",
+    "unit": "h",
+    "unit_price": "95",
+    "amount": "620.00",
+    "evidence": [
+     "L000102"
+    ],
+    "adjusts": []
+   },
+   {
+    "line_no": 4,
+    "day": "2026-03-04",
+    "kind": "standby",
+    "description": "standby at 50% of daily rate",
+    "quantity": "1",
+    "unit": "day",
+    "unit_price": "310.00",
+    "amount": "310.00",
+    "evidence": [
+     "L000103",
+     "weather:wind-gust-17ms"
+    ],
+    "adjusts": []
+   },
+   {
+    "line_no": 5,
+    "day": "2026-03-05",
+    "kind": "base",
+    "description": "4 h at 95/h, day cap 620 (minimum applied)",
+    "quantity": "4",
+    "unit": "h",
+    "unit_price": "95",
+    "amount": "380.00",
+    "evidence": [
+     "L000104"
+    ],
+    "adjusts": []
+   },
+   {
+    "line_no": 6,
+    "day": "2026-03-06",
+    "kind": "base",
+    "description": "8 h at 95/h, day cap 620",
+    "quantity": "8",
+    "unit": "h",
+    "unit_price": "95",
+    "amount": "620.00",
+    "evidence": [
+     "L000105"
+    ],
+    "adjusts": []
+   },
+   {
+    "line_no": 7,
+    "day": "2026-03-06",
+    "kind": "overtime",
+    "description": "overtime above 8 h x1.5",
+    "quantity": "1.0",
+    "unit": "h",
+    "unit_price": "142.50",
+    "amount": "142.50",
+    "evidence": [
+     "L000105"
+    ],
+    "adjusts": []
+   },
+   {
+    "line_no": 8,
+    "day": "2026-03-09",
+    "kind": "info",
+    "description": "breakdown: not chargeable",
+    "quantity": "0",
+    "unit": "day",
+    "unit_price": "0",
+    "amount": "0",
+    "evidence": [
+     "L000108",
+     "dm1:SPN110-FMI0"
+    ],
+    "adjusts": []
+   },
+   {
+    "line_no": 9,
+    "day": null,
+    "kind": "weekly_cap",
+    "description": "week 1 capped at 2480 EUR",
+    "quantity": "1",
+    "unit": "cap",
+    "unit_price": "-70.00",
+    "amount": "-70.00",
+    "evidence": [],
+    "adjusts": [
+     1,
+     3,
+     4,
+     5,
+     6
+    ]
+   }
+  ],
+  "total": "2729.38",
+  "billable_hours": "28.75",
+  "warnings": []
+ },
+ "reconciliation": {
+  "supplier_lines": [
+   {
+    "ref": "S-101",
+    "day": "2026-03-02",
+    "kind": "base",
+    "hours": "8",
+    "unit_price": "95",
+    "amount": "620"
+   },
+   {
+    "ref": "S-102",
+    "day": "2026-03-02",
+    "kind": "overtime",
+    "hours": "2",
+    "unit_price": "142.50",
+    "amount": "285"
+   },
+   {
+    "ref": "S-103",
+    "day": "2026-03-03",
+    "kind": "base",
+    "hours": "7",
+    "unit_price": "95",
+    "amount": "665"
+   },
+   {
+    "ref": "S-104",
+    "day": "2026-03-04",
+    "kind": "base",
+    "hours": "8",
+    "unit_price": "95",
+    "amount": "620"
+   },
+   {
+    "ref": "S-105",
+    "day": "2026-03-05",
+    "kind": "base",
+    "hours": "4",
+    "unit_price": "95",
+    "amount": "380"
+   },
+   {
+    "ref": "S-106",
+    "day": "2026-03-06",
+    "kind": "base",
+    "hours": "8",
+    "unit_price": "95",
+    "amount": "620"
+   },
+   {
+    "ref": "S-107",
+    "day": "2026-03-06",
+    "kind": "overtime",
+    "hours": "1",
+    "unit_price": "150",
+    "amount": "150"
+   },
+   {
+    "ref": "S-108",
+    "day": "2026-03-07",
+    "kind": "base",
+    "hours": "8",
+    "unit_price": "95",
+    "amount": "620"
+   },
+   {
+    "ref": "S-109",
+    "day": "2026-03-09",
+    "kind": "base",
+    "hours": "8",
+    "unit_price": "95",
+    "amount": "620"
+   },
+   {
+    "ref": "S-110",
+    "day": "2026-03-05",
+    "kind": "base",
+    "hours": "4",
+    "unit_price": "95",
+    "amount": "380"
+   }
+  ],
+  "supplier_total": "4960.00",
+  "expected_total": "2729.38",
+  "overbilled": "2230.62",
+  "disputed_total": "2230.62",
+  "discrepancies": [
+   {
+    "finding": "overbilled_hours",
+    "supplier_ref": "S-102",
+    "day": "2026-03-02",
+    "disputed_amount": "178.12",
+    "detail": "billed 2 h, ledger supports 0.75 h",
+    "evidence": [
+     "L000101"
+    ]
+   },
+   {
+    "finding": "day_cap_not_applied",
+    "supplier_ref": "S-103",
+    "day": "2026-03-03",
+    "disputed_amount": "45.00",
+    "detail": "665 exceeds the daily rate 620",
+    "evidence": [
+     "L000102"
+    ]
+   },
+   {
+    "finding": "standby_billed_as_working",
+    "supplier_ref": "S-104",
+    "day": "2026-03-04",
+    "disputed_amount": "310.00",
+    "detail": "day recorded as standby (contract 310.00)",
+    "evidence": [
+     "L000103",
+     "weather:wind-gust-17ms"
+    ]
+   },
+   {
+    "finding": "rate_mismatch",
+    "supplier_ref": "S-107",
+    "day": "2026-03-06",
+    "disputed_amount": "7.50",
+    "detail": "unit price 150 vs contract 142.50",
+    "evidence": [
+     "L000105"
+    ]
+   },
+   {
+    "finding": "no_usage_evidence",
+    "supplier_ref": "S-108",
+    "day": "2026-03-07",
+    "disputed_amount": "620.00",
+    "detail": "telemetry shows 0 engine h; nothing base is billable",
+    "evidence": [
+     "L000106"
+    ]
+   },
+   {
+    "finding": "billed_not_chargeable_day",
+    "supplier_ref": "S-109",
+    "day": "2026-03-09",
+    "disputed_amount": "620.00",
+    "detail": "day recorded as breakdown",
+    "evidence": [
+     "L000108",
+     "dm1:SPN110-FMI0"
+    ]
+   },
+   {
+    "finding": "duplicate_line",
+    "supplier_ref": "S-110",
+    "day": "2026-03-05",
+    "disputed_amount": "380.00",
+    "detail": "second base line for 2026-03-05",
+    "evidence": []
+   },
+   {
+    "finding": "period_cap_not_applied",
+    "supplier_ref": null,
+    "day": null,
+    "disputed_amount": "70.00",
+    "detail": "contract weekly/monthly caps reduce the charge; supplier lines are uncapped",
+    "evidence": [
+     "expected-line:9"
+    ]
+   }
+  ]
+ },
+ "incident": {
+  "task_id": "T-4471 trench section B",
+  "required_class": "excavator_crawler",
+  "min_capacity": 20,
+  "site_lat": 47.4979,
+  "site_lon": 19.0402,
+  "remaining_task_h": 24,
+  "crew_cost_per_h": 210,
+  "penalty_per_day": 3000,
+  "schedule_float_h": 8,
+  "compatible_classes": [
+   "excavator_wheeled"
+  ]
+ },
+ "options": [
+  {
+   "option_id": "own-EX-11",
+   "kind": "owned_substitute",
+   "label": "Own EX-11 (23 t) from depot north",
+   "asset_class": "excavator_crawler",
+   "capacity": 23,
+   "lat": 47.56,
+   "lon": 19.08,
+   "available": true,
+   "hourly_cost": 68,
+   "daily_rate": 0.0,
+   "transport_cost": 450,
+   "lead_time_h": 1.5,
+   "hours_to_service": 140,
+   "truck_route_ok": true,
+   "reliability": 0.95,
+   "note": ""
+  },
+  {
+   "option_id": "own-EX-03",
+   "kind": "owned_substitute",
+   "label": "Own EX-03 (21 t) on project P-12",
+   "asset_class": "excavator_crawler",
+   "capacity": 21,
+   "lat": 47.43,
+   "lon": 19.18,
+   "available": true,
+   "hourly_cost": 64,
+   "daily_rate": 0.0,
+   "transport_cost": 520,
+   "lead_time_h": 2.0,
+   "hours_to_service": 12,
+   "truck_route_ok": true,
+   "reliability": 0.95,
+   "note": ""
+  },
+  {
+   "option_id": "own-WX-02",
+   "kind": "owned_substitute",
+   "label": "Own WX-02 wheeled (18 t)",
+   "asset_class": "excavator_wheeled",
+   "capacity": 18,
+   "lat": 47.51,
+   "lon": 19.0,
+   "available": true,
+   "hourly_cost": 60,
+   "daily_rate": 0.0,
+   "transport_cost": 0.0,
+   "lead_time_h": 0.5,
+   "hours_to_service": null,
+   "truck_route_ok": true,
+   "reliability": 0.9,
+   "note": ""
+  },
+  {
+   "option_id": "rent-vendor-a",
+   "kind": "rental",
+   "label": "Vendor A 22 t, delivered",
+   "asset_class": "excavator_crawler",
+   "capacity": 22,
+   "lat": 47.4,
+   "lon": 18.9,
+   "available": true,
+   "hourly_cost": 0.0,
+   "daily_rate": 640,
+   "transport_cost": 380,
+   "lead_time_h": 4,
+   "hours_to_service": null,
+   "truck_route_ok": true,
+   "reliability": 0.85,
+   "note": ""
+  },
+  {
+   "option_id": "rent-vendor-b",
+   "kind": "rental",
+   "label": "Vendor B 25 t, next morning",
+   "asset_class": "excavator_crawler",
+   "capacity": 25,
+   "lat": 47.65,
+   "lon": 19.25,
+   "available": true,
+   "hourly_cost": 0.0,
+   "daily_rate": 590,
+   "transport_cost": 420,
+   "lead_time_h": 16,
+   "hours_to_service": null,
+   "truck_route_ok": true,
+   "reliability": 0.9,
+   "note": ""
+  },
+  {
+   "option_id": "repair-wait",
+   "kind": "repair_and_wait",
+   "label": "Field repair of EX-07, then resume",
+   "asset_class": null,
+   "capacity": null,
+   "lat": null,
+   "lon": null,
+   "available": true,
+   "hourly_cost": 55,
+   "daily_rate": 0.0,
+   "transport_cost": 900,
+   "lead_time_h": 30,
+   "hours_to_service": null,
+   "truck_route_ok": true,
+   "reliability": 0.6,
+   "note": "cooling fan drive; part in stock at dealer"
+  }
+ ],
+ "ranking": [
+  {
+   "option_id": "own-EX-11",
+   "rank": 1,
+   "score": 0.99,
+   "feasible": true,
+   "reasons": [],
+   "distance_km": 9.8,
+   "delay_h": 1.72,
+   "direct_cost": 2082,
+   "idle_crew_cost": 360.65,
+   "penalty_exposure": 0.0,
+   "total_cost": 2442.65
+  },
+  {
+   "option_id": "rent-vendor-a",
+   "rank": 2,
+   "score": 0.8961,
+   "feasible": true,
+   "reasons": [],
+   "distance_km": 19.7,
+   "delay_h": 4.44,
+   "direct_cost": 2300,
+   "idle_crew_cost": 931.93,
+   "penalty_exposure": 0.0,
+   "total_cost": 3231.93
+  },
+  {
+   "option_id": "rent-vendor-b",
+   "rank": 3,
+   "score": 0.5742,
+   "feasible": true,
+   "reasons": [],
+   "distance_km": 30.0,
+   "delay_h": 16.67,
+   "direct_cost": 2190,
+   "idle_crew_cost": 3500.16,
+   "penalty_exposure": 1083.43,
+   "total_cost": 6773.59
+  },
+  {
+   "option_id": "repair-wait",
+   "rank": 4,
+   "score": 0.12,
+   "feasible": true,
+   "reasons": [],
+   "distance_km": null,
+   "delay_h": 30.0,
+   "direct_cost": 2220,
+   "idle_crew_cost": 6300.0,
+   "penalty_exposure": 2750.0,
+   "total_cost": 11270.0
+  },
+  {
+   "option_id": "own-EX-03",
+   "rank": null,
+   "score": 0.0,
+   "feasible": false,
+   "reasons": [
+    "service due in 12 h, job needs 24 h"
+   ],
+   "distance_km": 16.8,
+   "delay_h": 2.37,
+   "direct_cost": 2056,
+   "idle_crew_cost": 498.5,
+   "penalty_exposure": 0.0,
+   "total_cost": 2554.5
+  },
+  {
+   "option_id": "own-WX-02",
+   "rank": null,
+   "score": 0.0,
+   "feasible": false,
+   "reasons": [
+    "capacity 18 below required 20"
+   ],
+   "distance_km": 4.3,
+   "delay_h": 0.6,
+   "direct_cost": 1440.0,
+   "idle_crew_cost": 125.06,
+   "penalty_exposure": 0.0,
+   "total_cost": 1565.06
+  }
+ ],
+ "alerts": [
+  {
+   "alert_id": "A00001",
+   "rule_id": "engine_overheat",
+   "severity": "critical",
+   "asset_id": "EX-07",
+   "explanation": "EX-07 22 t excavator coolant at 110 degC for over 2 min at Riverside Trench.",
+   "estimated_cost": "2500.00",
+   "recommended_action": "Stop the machine safely, let it idle-cool, check coolant level and radiator.",
+   "escalation_level": 3,
+   "history": [
+    {
+     "at": "2026-03-02T07:03:00+00:00",
+     "action": "opened",
+     "note": "group A00001"
+    },
+    {
+     "at": "2026-03-02T07:03:00+00:00",
+     "action": "notified:new",
+     "note": "operator,site_supervisor"
+    },
+    {
+     "at": "2026-03-02T07:20:00+00:00",
+     "action": "notified:escalation",
+     "note": "site_supervisor"
+    },
+    {
+     "at": "2026-03-02T07:20:00+00:00",
+     "action": "notified:escalation",
+     "note": "fleet_manager"
+    },
+    {
+     "at": "2026-03-02T07:20:00+00:00",
+     "action": "notified:escalation",
+     "note": "operations_director"
+    }
+   ]
+  },
+  {
+   "alert_id": "A00002",
+   "rule_id": "excessive_idle",
+   "severity": "high",
+   "asset_id": "LD-03",
+   "explanation": "LD-03 wheel loader idled 52 min at Riverside Trench; idle costs EUR 31/h.",
+   "estimated_cost": "26.87",
+   "recommended_action": "Ask the operator to shut down, or release the machine if it is not needed.",
+   "escalation_level": 0,
+   "history": [
+    {
+     "at": "2026-03-02T07:40:00+00:00",
+     "action": "opened",
+     "note": "group A00002"
+    },
+    {
+     "at": "2026-03-02T07:40:00+00:00",
+     "action": "notified:new",
+     "note": "fleet_manager"
+    }
+   ]
+  },
+  {
+   "alert_id": "A00003",
+   "rule_id": "stationary_fuel_loss",
+   "severity": "high",
+   "asset_id": "GN-02",
+   "explanation": "GN-02 100 kVA generator lost 61 L with the engine off at Logistics Park.",
+   "estimated_cost": "98.82",
+   "recommended_action": "Inspect the tank and cap; compare with the last refuelling record.",
+   "escalation_level": 0,
+   "history": [
+    {
+     "at": "2026-03-02T07:55:00+00:00",
+     "action": "opened",
+     "note": "group A00003"
+    },
+    {
+     "at": "2026-03-02T07:55:00+00:00",
+     "action": "notified:new",
+     "note": "fleet_manager"
+    }
+   ]
+  }
+ ]
+}

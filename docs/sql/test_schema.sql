@@ -160,4 +160,20 @@ DO $$ BEGIN
   END IF;
 END $$;
 
+-- telemetry hypertables are tenant-isolated too
+SET ROLE fleet_app;
+SELECT set_config('app.tenant_id', t2::text, false) FROM ids;
+DO $$ BEGIN
+  IF (SELECT count(*) FROM app.position) <> 0 THEN
+    RAISE EXCEPTION 'tenant B must not see tenant A positions';
+  END IF;
+END $$;
+SELECT set_config('app.tenant_id', t1::text, false) FROM ids;
+DO $$ BEGIN
+  IF (SELECT count(*) FROM app.position) <> 1 THEN
+    RAISE EXCEPTION 'tenant A must see its position';
+  END IF;
+END $$;
+RESET ROLE;
+
 \echo 'schema tests passed'

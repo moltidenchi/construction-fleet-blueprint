@@ -514,28 +514,31 @@ REVOKE INSERT, UPDATE, DELETE ON app.tenant, app.asset_class FROM fleet_app;
 GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA app TO fleet_app;
 
 -- ------------------------------------------------------------------ telemetry lifecycle
--- Daily utilisation rollup for dashboards (continuous aggregate, refreshed incrementally).
-CREATE MATERIALIZED VIEW app.daily_engine_hours
-WITH (timescaledb.continuous) AS
-SELECT tenant_id, asset_id,
-       time_bucket(interval '1 day', started_at) AS day,
-       sum(extract(epoch FROM ended_at - started_at)) FILTER (WHERE state = 'productive') / 3600
-         AS productive_h,
-       sum(extract(epoch FROM ended_at - started_at)) FILTER (WHERE state = 'idle') / 3600
-         AS idle_h
-  FROM app.engine_state_interval
- GROUP BY tenant_id, asset_id, day
-WITH NO DATA;
--- Continuous aggregates cannot carry RLS policies, so the app reads them only via
--- a security-barrier view that filters on the tenant context.
-REVOKE ALL ON app.daily_engine_hours FROM fleet_app;
-CREATE VIEW app.daily_engine_hours_v WITH (security_barrier = true) AS
-  SELECT * FROM app.daily_engine_hours WHERE tenant_id = app.current_tenant();
-GRANT SELECT ON app.daily_engine_hours_v TO fleet_app;
+-- Daily utilisation rollup for dashboards. TimescaleDB refuses continuous aggregates
+-- on hypertables with row security, so the hours worker upserts this small table
+-- idempotently after each classification run (and on re-classification).
+CREATE TABLE app.daily_utilisation (
+  tenant_id     uuid NOT NULL REFERENCES app.tenant,
+  asset_id      uuid NOT NULL REFERENCES app.asset,
+  day           date NOT NULL,
+  project_id    uuid REFERENCES app.project,
+  productive_h  numeric(6,3) NOT NULL,
+  idle_h        numeric(6,3) NOT NULL,
+  unknown_h     numeric(6,3) NOT NULL DEFAULT 0,
+  idle_cost     numeric(14,2),
+  fuel_l        numeric(10,2),
+  rules_version int NOT NULL,
+  PRIMARY KEY (asset_id, day)
+);
+ALTER TABLE app.daily_utilisation ENABLE ROW LEVEL SECURITY;
+ALTER TABLE app.daily_utilisation FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON app.daily_utilisation
+  USING (tenant_id = app.current_tenant()) WITH CHECK (tenant_id = app.current_tenant());
+GRANT SELECT, INSERT, UPDATE ON app.daily_utilisation TO fleet_app;
 
-SELECT add_continuous_aggregate_policy('app.daily_engine_hours',
-  start_offset => interval '3 days', end_offset => interval '1 hour',
-  schedule_interval => interval '30 minutes');
+-- Compress telemetry chunks after 7 days (segment by asset for per-asset scans).
+ALTER TABLE app.signal SET (timescaledb.compress, timescaledb.compress_segmentby = 'asset_id, param');
+SELECT add_compression_policy('app.signal', interval '7 days');
 
 -- Raw positions: 13 months hot; signals: 25 months (warranty / dispute window).
 SELECT add_retention_policy('app.position', interval '13 months');
