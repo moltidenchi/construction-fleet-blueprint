@@ -146,4 +146,5 @@ def main(out: Path) -> None:
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]))
+    default = Path(__file__).resolve().parents[2] / "prototype/src/data/core-results.json"
+    main(Path(sys.argv[1]) if len(sys.argv) > 1 else default)
