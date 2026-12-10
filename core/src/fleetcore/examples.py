@@ -84,7 +84,7 @@ PLAN_OPTIONS: list[Option] = [
     Option(
         "own-EX-03",
         OptionKind.OWNED_SUBSTITUTE,
-        "Own EX-03 (21 t) on project P-12",
+        "Own EX-03 (21 t) on project P-07",
         "excavator_crawler",
         21,
         47.4300,

@@ -15,7 +15,10 @@ CREATE EXTENSION IF NOT EXISTS btree_gist;
 CREATE SCHEMA IF NOT EXISTS app;
 
 DO $$ BEGIN
-  CREATE ROLE fleet_app NOLOGIN;
+  CREATE ROLE fleet_app NOLOGIN;      -- API / business services (RLS applies)
+EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+DO $$ BEGIN
+  CREATE ROLE fleet_ingest NOLOGIN;   -- telemetry writers (ingestion gateway, workers)
 EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 
 -- Tenant context helpers. Missing setting => NULL => every policy evaluates false.
@@ -174,6 +177,10 @@ CREATE TABLE app.maintenance_window (
 
 -- ------------------------------------------------------------------ telemetry (TimescaleDB)
 -- Raw readings are kept exactly as received, with quality flags; nothing is overwritten.
+-- TimescaleDB does not allow compression (columnstore) or continuous aggregates on
+-- tables with row security. Telemetry hypertables therefore have NO grants for the
+-- application role; it reads them only through tenant-filtered security-barrier views
+-- (see "telemetry access" below), and only fleet_ingest may insert.
 CREATE TABLE app.position (
   tenant_id     uuid NOT NULL,
   asset_id      uuid NOT NULL,
@@ -483,8 +490,7 @@ DECLARE t text;
 BEGIN
   FOREACH t IN ARRAY ARRAY[
     'tenant','customer','user_account','project','site','cost_code','asset','device','operator',
-    'certification','assignment','maintenance_window','position','signal',
-    'engine_state_interval','hours_ledger','rental_contract','invoice','invoice_line',
+    'certification','assignment','maintenance_window','hours_ledger','rental_contract','invoice','invoice_line',
     'invoice_line_evidence','supplier_invoice_line','delivery','proof_of_delivery',
     'alert_rule','alert','alert_event','notification_outbox']
   LOOP
@@ -513,33 +519,47 @@ REVOKE UPDATE, DELETE, TRUNCATE ON app.hours_ledger, app.alert_event FROM fleet_
 REVOKE INSERT, UPDATE, DELETE ON app.tenant, app.asset_class FROM fleet_app;
 GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA app TO fleet_app;
 
--- ------------------------------------------------------------------ telemetry lifecycle
--- Daily utilisation rollup for dashboards. TimescaleDB refuses continuous aggregates
--- on hypertables with row security, so the hours worker upserts this small table
--- idempotently after each classification run (and on re-classification).
-CREATE TABLE app.daily_utilisation (
-  tenant_id     uuid NOT NULL REFERENCES app.tenant,
-  asset_id      uuid NOT NULL REFERENCES app.asset,
-  day           date NOT NULL,
-  project_id    uuid REFERENCES app.project,
-  productive_h  numeric(6,3) NOT NULL,
-  idle_h        numeric(6,3) NOT NULL,
-  unknown_h     numeric(6,3) NOT NULL DEFAULT 0,
-  idle_cost     numeric(14,2),
-  fuel_l        numeric(10,2),
-  rules_version int NOT NULL,
-  PRIMARY KEY (asset_id, day)
-);
-ALTER TABLE app.daily_utilisation ENABLE ROW LEVEL SECURITY;
-ALTER TABLE app.daily_utilisation FORCE ROW LEVEL SECURITY;
-CREATE POLICY tenant_isolation ON app.daily_utilisation
-  USING (tenant_id = app.current_tenant()) WITH CHECK (tenant_id = app.current_tenant());
-GRANT SELECT, INSERT, UPDATE ON app.daily_utilisation TO fleet_app;
+-- ------------------------------------------------------------------ telemetry access
+REVOKE ALL ON app.position, app.signal, app.engine_state_interval FROM fleet_app;
+GRANT USAGE ON SCHEMA app TO fleet_ingest;
+GRANT INSERT ON app.position, app.signal, app.engine_state_interval TO fleet_ingest;
+GRANT SELECT ON app.device TO fleet_ingest;
 
--- Compress telemetry chunks after 7 days (segment by asset for per-asset scans).
+CREATE VIEW app.position_v WITH (security_barrier = true) AS
+  SELECT * FROM app.position WHERE tenant_id = app.current_tenant();
+CREATE VIEW app.signal_v WITH (security_barrier = true) AS
+  SELECT * FROM app.signal WHERE tenant_id = app.current_tenant();
+CREATE VIEW app.engine_state_interval_v WITH (security_barrier = true) AS
+  SELECT * FROM app.engine_state_interval WHERE tenant_id = app.current_tenant();
+GRANT SELECT ON app.position_v, app.signal_v, app.engine_state_interval_v TO fleet_app;
+
+-- ------------------------------------------------------------------ telemetry lifecycle
+-- Daily utilisation rollup for dashboards (continuous aggregate, refreshed incrementally).
+CREATE MATERIALIZED VIEW app.daily_engine_hours
+WITH (timescaledb.continuous) AS
+SELECT tenant_id, asset_id,
+       time_bucket(interval '1 day', started_at) AS day,
+       sum(extract(epoch FROM ended_at - started_at)) FILTER (WHERE state = 'productive') / 3600
+         AS productive_h,
+       sum(extract(epoch FROM ended_at - started_at)) FILTER (WHERE state = 'idle') / 3600
+         AS idle_h
+  FROM app.engine_state_interval
+ GROUP BY tenant_id, asset_id, day
+WITH NO DATA;
+REVOKE ALL ON app.daily_engine_hours FROM fleet_app;
+CREATE VIEW app.daily_engine_hours_v WITH (security_barrier = true) AS
+  SELECT * FROM app.daily_engine_hours WHERE tenant_id = app.current_tenant();
+GRANT SELECT ON app.daily_engine_hours_v TO fleet_app;
+SELECT add_continuous_aggregate_policy('app.daily_engine_hours',
+  start_offset => interval '3 days', end_offset => interval '1 hour',
+  schedule_interval => interval '30 minutes');
+
+-- Compress telemetry after 7 days, segmented for per-asset scans (typically >90% smaller).
+ALTER TABLE app.position SET (timescaledb.compress, timescaledb.compress_segmentby = 'asset_id');
+SELECT add_compression_policy('app.position', interval '7 days');
 ALTER TABLE app.signal SET (timescaledb.compress, timescaledb.compress_segmentby = 'asset_id, param');
 SELECT add_compression_policy('app.signal', interval '7 days');
 
--- Raw positions: 13 months hot; signals: 25 months (warranty / dispute window).
+-- Retention: raw positions 13 months; signals 25 months (warranty / dispute window).
 SELECT add_retention_policy('app.position', interval '13 months');
 SELECT add_retention_policy('app.signal', interval '25 months');

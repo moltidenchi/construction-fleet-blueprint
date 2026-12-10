@@ -160,19 +160,33 @@ DO $$ BEGIN
   END IF;
 END $$;
 
--- telemetry hypertables are tenant-isolated too
+-- telemetry: no direct access for the app role; tenant-filtered views only
 SET ROLE fleet_app;
+DO $$ BEGIN
+  PERFORM count(*) FROM app.position;
+  RAISE EXCEPTION 'direct hypertable read should have failed';
+EXCEPTION WHEN insufficient_privilege THEN NULL;
+END $$;
 SELECT set_config('app.tenant_id', t2::text, false) FROM ids;
 DO $$ BEGIN
-  IF (SELECT count(*) FROM app.position) <> 0 THEN
+  IF (SELECT count(*) FROM app.position_v) <> 0 THEN
     RAISE EXCEPTION 'tenant B must not see tenant A positions';
   END IF;
 END $$;
 SELECT set_config('app.tenant_id', t1::text, false) FROM ids;
 DO $$ BEGIN
-  IF (SELECT count(*) FROM app.position) <> 1 THEN
+  IF (SELECT count(*) FROM app.position_v) <> 1 THEN
     RAISE EXCEPTION 'tenant A must see its position';
   END IF;
+END $$;
+RESET ROLE;
+
+-- ingestion role can write telemetry but cannot read business tables
+SET ROLE fleet_ingest;
+DO $$ BEGIN
+  PERFORM count(*) FROM app.invoice;
+  RAISE EXCEPTION 'ingest role must not read invoices';
+EXCEPTION WHEN insufficient_privilege THEN NULL;
 END $$;
 RESET ROLE;
 
